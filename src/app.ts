@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import v1Router from "./routes/v1/v1_routes";
+import { connectDB } from "./config/prisma";
 
 dotenv.config();
 const PORT = process.env.PORT || 3000;
@@ -42,6 +43,7 @@ app.get("/", (req, res) => {
 app.use("/api/v1", v1Router());
 
 app.listen(PORT, async () => {
+  await connectDB();
   console.log(`✅ Server is running on http://${HOST}:${PORT}`);
   console.log(`📁 Environment: ${process.env.NODE_ENV || "development"}`);
   console.log(`⏰ Started at: ${new Date().toISOString()}`);

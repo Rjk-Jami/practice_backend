@@ -1,92 +1,85 @@
 datasource db {
   provider = "postgresql"
-
 }
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
+
 model User {
-  id          String         @id @default(uuid())
-  name        String
-  email       String         @unique
-  password    String
-  createdAt   DateTime       @default(now())
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  password      String
+  createdAt     DateTime       @default(now())
   subscriptions Subscription[]
-  bills       Bill[]
-  expenses    Expense[]
-  alerts      Alert[]
+  bills         Bill[]
+  expenses      Expense[]
+  alerts        Alert[]
 }
 
 model Subscription {
-  id               String    @id @default(uuid())
-  user             User      @relation(fields: [userId], references: [id] )
-  userId           String
-  name             String
-  cost             Float
-  billingCycle     BillingCycle
-  startDate        DateTime?
-  nextPaymentDate  DateTime
-  status           SubscriptionStatus
-  category         String?
-  createdAt        DateTime   @default(now())
-  updatedAt        DateTime   @updatedAt
-  monthlyEquivalent Float?   
+  id                String             @id @default(uuid())
+  user              User               @relation(fields: [userId], references: [id])
+  userId            String
+  name              String
+  cost              Float
+  billingCycle      BillingCycle
+  startDate         DateTime?
+  nextPaymentDate   DateTime
+  status            SubscriptionStatus
+  category          String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  monthlyEquivalent Float?
 
-  alerts           Alert[]    @relation("SubscriptionAlerts")
+  alerts Alert[] @relation("SubscriptionAlerts")
 }
-
-
-
 
 model Bill {
-  id         String    @id @default(uuid())
-  user       User      @relation(fields: [userId], references: [id])
-  userId     String
-  name       String
-  amount     Float
-  dueDay     Int
-  frequency  BillFrequency
+  id           String        @id @default(uuid())
+  user         User          @relation(fields: [userId], references: [id])
+  userId       String
+  name         String
+  amount       Float
+  dueDay       Int
+  frequency    BillFrequency
   paymentProof String? // uploaded documents path
-  status     BillStatus
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  alerts     Alert[]   @relation("BillAlerts")
+  status       BillStatus
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  alerts       Alert[]       @relation("BillAlerts")
 }
 
-
-
 model Expense {
-  id         String   @id @default(uuid())
-  user       User     @relation(fields: [userId], references: [id])
-  userId     String
-  amount     Float
-  category   String
-  date       DateTime
-  note       String?
-  createdAt  DateTime @default(now())
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  amount    Float
+  category  String
+  date      DateTime
+  note      String?
+  createdAt DateTime @default(now())
 }
 
 model Alert {
-  id          String   @id @default(uuid())
- 
-  type        AlertType
-  
-  alertDate   DateTime
-  severity    AlertSeverity
-  status      AlertStatus
-  createdAt   DateTime   @default(now())
+  id String @id @default(uuid())
 
-subscriptionId String?
-  billId String?
-   userId      String
+  type AlertType
+
+  alertDate DateTime
+  severity  AlertSeverity
+  status    AlertStatus
+  createdAt DateTime      @default(now())
+
+  subscriptionId String?
+  billId         String?
+  userId         String
   // Relations to Subscription or Bill based on type
-    user        User     @relation(fields: [userId], references: [id])
-  subscription Subscription? @relation("SubscriptionAlerts", fields: [subscriptionId], references: [id])
-  bill         Bill?         @relation("BillAlerts", fields: [billId], references: [id])
+  user           User          @relation(fields: [userId], references: [id])
+  subscription   Subscription? @relation("SubscriptionAlerts", fields: [subscriptionId], references: [id])
+  bill           Bill?         @relation("BillAlerts", fields: [billId], references: [id])
 }
-
 
 enum SubscriptionStatus {
   ACTIVE
@@ -105,7 +98,6 @@ enum BillFrequency {
   MONTHLY
   QUARTERLY
 }
-
 
 enum BillStatus {
   DUE
